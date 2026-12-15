@@ -18,6 +18,25 @@ const DEFAULT_PARSER_OPTIONS = {
 } as const satisfies ParserOptions;
 
 describe(getConstraintInfo, () => {
+  it.each(['T[keyof T]', 'T | []'])(
+    'preserves %s as a non-type-parameter',
+    type => {
+      const { ast, services } = parseForESLint(
+        `function foo<T>(x: ${type}) {}`,
+        DEFAULT_PARSER_OPTIONS,
+      );
+
+      assert.isNotNull(services.program);
+      const checker = services.program.getTypeChecker();
+      const fn = ast.body[0] as TSESTree.FunctionDeclaration;
+      const parameterType = services.getTypeAtLocation(fn.params[0]);
+      const result = getConstraintInfo(checker, parameterType);
+
+      expect(result.isTypeParameter).toBe(false);
+      expect(result.constraintType).toBe(parameterType);
+    },
+  );
+
   it('returns undefined for unconstrained generic', () => {
     const sourceCode = `
 function foo<T>(x: T);
