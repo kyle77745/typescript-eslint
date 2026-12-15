@@ -18,6 +18,7 @@ import {
   getTypescriptJsonSchema,
 } from '../lib/jsonSchema';
 import { parseTSConfig, tryParseEslintModule } from '../lib/parseConfig';
+import { codeFilePatterns, getCodeFilePath } from '../linter/codeFile';
 import { parseLintResults, parseMarkers } from '../linter/utils';
 import { createProvideCodeActions } from './createProvideCodeActions';
 
@@ -106,7 +107,7 @@ export const LoadedEditor: React.FC<LoadedEditorProps> = ({
   }, [webLinter, sourceType]);
 
   useEffect(() => {
-    const newPath = `/input${fileType}`;
+    const newPath = getCodeFilePath(fileType);
     if (tabs.code.uri.path !== newPath) {
       const code = tabs.code.getValue();
       const newModel = monaco.editor.createModel(
@@ -264,12 +265,14 @@ export const LoadedEditor: React.FC<LoadedEditorProps> = ({
           onChange({ eslintrc: value });
         }
       }),
-      system.watchFile('/input.*', filename => {
-        const value = system.readFile(filename);
-        if (value != null) {
-          onChange({ code: value });
-        }
-      }),
+      ...codeFilePatterns.map(pattern =>
+        system.watchFile(pattern, filename => {
+          const value = system.readFile(filename);
+          if (value != null) {
+            onChange({ code: value });
+          }
+        }),
+      ),
     ];
 
     return (): void => {

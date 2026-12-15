@@ -22,6 +22,7 @@ import { createCompilerOptions } from '../lib/createCompilerOptions';
 import { createEventsBinder } from '../lib/createEventsBinder';
 import { parseESLintRC, parseTSConfig } from '../lib/parseConfig';
 import { fileTypes } from '../options';
+import { codeFilePatterns } from './codeFile';
 import { defaultEslintLanguageConfig } from './config';
 import { createParser } from './createParser';
 
@@ -232,10 +233,14 @@ export function createLinter(
   };
 
   const triggerLintAll = (): void => {
-    system.searchFiles('/input.*').forEach(triggerLint);
+    for (const pattern of codeFilePatterns) {
+      system.searchFiles(pattern).forEach(triggerLint);
+    }
   };
 
-  system.watchFile('/input.*', triggerLint);
+  for (const pattern of codeFilePatterns) {
+    system.watchFile(pattern, triggerLint);
+  }
   system.watchFile('/.eslintrc', filename => {
     applyEslintConfig(filename);
     triggerLintAll();

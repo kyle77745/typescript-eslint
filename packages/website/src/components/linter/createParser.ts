@@ -11,6 +11,7 @@ import type {
   WebLinterModule,
 } from './types';
 
+import { getCodeFilePath } from './codeFile';
 import { defaultParseSettings } from './config';
 
 export function createParser(
@@ -41,7 +42,7 @@ export function createParser(
       text: string,
       options: ParserOptions = {},
     ): Parser.ParseResult => {
-      const filePath = options.filePath ?? '/input.ts';
+      const filePath = options.filePath ?? getCodeFilePath();
 
       // if text is empty use empty line to avoid error
       const code = text || '\n';
